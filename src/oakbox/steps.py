@@ -14,7 +14,6 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import signal
 import subprocess
 import sys
@@ -30,6 +29,7 @@ from typing import TYPE_CHECKING, Any, Generic, Literal, TypeVar, cast
 import pydantic
 from pydantic import Field
 
+from oakbox import atomic
 from oakbox.datafiles import BaseModel
 
 if TYPE_CHECKING:
@@ -377,7 +377,7 @@ def engine_notes(caught) -> list:
 def workdir(final: Path) -> Path:
     """An empty folder beside a run's output, to write into until it's finished."""
     tmp = final.with_suffix(".tmp")
-    shutil.rmtree(tmp, ignore_errors=True)
+    atomic.remove_tree(tmp)
     tmp.mkdir(parents=True)
     return tmp
 
@@ -386,11 +386,11 @@ def publish(tmp: Path, final: Path) -> None:
     """Put a finished run's folder in place of the last run's: the old one is moved aside first and removed after,
     so a run that fails halfway leaves the last one as it was."""
     old = final.with_suffix(".old")
-    shutil.rmtree(old, ignore_errors=True)
+    atomic.remove_tree(old)
     if final.exists():
         os.replace(final, old)
     os.replace(tmp, final)
-    shutil.rmtree(old, ignore_errors=True)
+    atomic.remove_tree(old, must=False)  # the run is in place; what's left of the last one goes next time
 
 
 def read_settings(project_dir: Path) -> dict:

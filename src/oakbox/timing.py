@@ -36,10 +36,10 @@ class Recorder:
     """One run's record: started by steps.main before the run, finished after it however it ends."""
 
     def __init__(self, project_dir: Path, step: str):
-        import shutil
+        from oakbox import atomic
 
         self.dir = folder(project_dir, step)
-        shutil.rmtree(self.dir, ignore_errors=True)
+        atomic.remove_tree(self.dir, must=False)
         self.dir.mkdir(parents=True, exist_ok=True)
         self.step = step
         self.t0 = time.time()

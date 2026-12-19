@@ -19,7 +19,6 @@ import datetime as dt
 import hashlib
 import json
 import os
-import shutil
 import time
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal
@@ -532,7 +531,7 @@ def _clear_cache_if_rows_change(pdir: Path, settings: dict) -> None:
     now = settings.get("data", {}).get("process", {}).get("condos")
     # The fields units take from their parcel don't change which rows there are.
     if _rows_of(before) != _rows_of(now) and (pdir / "cache").is_dir():
-        shutil.rmtree(pdir / "cache", ignore_errors=True)
+        atomic.remove_tree(pdir / "cache")
 
 
 def run(project_id: str) -> None:
