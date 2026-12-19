@@ -234,13 +234,16 @@ ticked variables is gone: each model takes a variable list.
   then a one-line summary ("log price · intercept · no interactions", "Locations: School district › Neighborhood · …",
   "50 tuning trials"), what differs from the default in bold; GWR has "No settings of its own" but for interactions,
   which it has. ✎ opens them in a panel under the row, one at a time, and stays pressed in while it's open (press it
-  again to close), each saved as it changes: **Fit on log price** (MRA, Multi-MRA; on; `log`), **Intercept** (MRA, Multi-MRA;
+  again to close), each saved as it changes: **Fit on log price** (MRA, Multi-MRA; on; `log`), **Keep to the range of the
+  sales** (MRA, Multi-MRA; on; `clamp`: each variable capped at the range of the sales the model is fit on, so a parcel
+  bigger than any sale isn't valued by extending the line, which on log price grows without limit; added 2026-12-18
+  after a county run's $7 × 10^18 house), **Intercept** (MRA, Multi-MRA;
   on; `intercept`), **Interactions** None / Categories × size (MRA, Multi-MRA, GWR; None; `interactions: {"default":
   …}`: each land category times land area, each building category times finished area), **Trim variables in each area**
   (Multi-MRA; off; `optimize_vars`), **Tuning trials** (LightGBM, XGBoost, CatBoost; 50, 1 to 500; `n_trials`), **Use
   the graphics card if there is one** (CatBoost; on; `use_gpu`), and the location stack (Multi-MRA, Local area; moved
   here from the Variables column). Each with a line on what it does; warned: log price off ("can value parcels below
-  zero"), intercept off, fewer than 20 trials, no locations. Every option the engine reads is written, defaults too
+  zero"), keeping to the sales' range off, intercept off, fewer than 20 trials, no locations. Every option the engine reads is written, defaults too
   (`OPTIONS`, `DEFAULTS` in `model.py`), and only those; a change makes the try out of date. Not offered: sales chasing (a test mode), global settings, hand-picked interaction pairs (OpenAVMKit's
   `interactions.fields`; later, if Categories × size is too blunt). **Layered comps** (OpenAVMKit's `lcomp`, added
   2026-11-01): comparable sales as a model, the sales split into ever-closer groups by the list's variables and a parcel

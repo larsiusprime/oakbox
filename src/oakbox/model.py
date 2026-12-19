@@ -63,8 +63,8 @@ ML = {"lightgbm", "xgboost", "catboost", "lcomp"}
 # Each engine's own settings (Model values › Models › Configuration), as OpenAVMKit reads them from its entry, and
 # their defaults. Locations are the stack (LOCATED); interactions only for the linear ones (ML models find their own).
 OPTIONS: dict[str, list[str]] = {
-    "mra": ["log", "intercept", "interactions"],
-    "multi_mra": ["locations", "log", "intercept", "interactions", "optimize_vars"],
+    "mra": ["log", "clamp", "intercept", "interactions"],
+    "multi_mra": ["locations", "log", "clamp", "intercept", "interactions", "optimize_vars"],
     "gwr": ["interactions"],
     "local_area": ["locations"],
     "lightgbm": ["n_trials"],
@@ -73,6 +73,7 @@ OPTIONS: dict[str, list[str]] = {
 }
 DEFAULTS: dict[str, object] = {
     "log": True,
+    "clamp": True,
     "intercept": True,
     "interactions": "none",
     "optimize_vars": False,
@@ -133,6 +134,9 @@ class ModelEntry(BaseModel):
     )
     # Its own settings (OPTIONS); None: the default (DEFAULTS).
     log: bool | None = Field(default=None, description="MRA, Multi-MRA: fit on log price.")
+    clamp: bool | None = Field(
+        default=None, description="MRA, Multi-MRA: keep each variable to the range of the sales it's fit on."
+    )
     intercept: bool | None = Field(default=None, description="MRA, Multi-MRA: a base value every parcel gets.")
     interactions: Interactions | None = Field(
         default=None, description="Linear models: default multiplies each land and building category by its area."

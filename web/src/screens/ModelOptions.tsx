@@ -13,7 +13,7 @@ import { Seg } from "../components/Seg";
 import { t } from "../wording";
 
 const c = t.values.model.config;
-type Option = "log" | "intercept" | "interactions" | "optimize_vars" | "n_trials" | "use_gpu";
+type Option = "log" | "clamp" | "intercept" | "interactions" | "optimize_vars" | "n_trials" | "use_gpu";
 type Defaults = ModelSetup["defaults"];
 
 /** An option's value, or its default. */
@@ -45,6 +45,8 @@ export function ConfigSummary({
       ]);
     } else if (o === "log") {
       parts.push([o, value(e, o, defaults) ? c.summary.log : c.summary.noLog, changed(o)]);
+    } else if (o === "clamp") {
+      if (!value(e, o, defaults)) parts.push([o, c.summary.noClamp, true]);
     } else if (o === "intercept") {
       parts.push([o, value(e, o, defaults) ? c.summary.intercept : c.summary.noIntercept, changed(o)]);
     } else if (o === "interactions") {
@@ -125,9 +127,10 @@ export function ModelOptions({
   const has = (o: string) => options.includes(o);
   const warn: string[] = [];
   if (has("log") && !value(e, "log", defaults)) warn.push(c.warnLog);
+  if (has("clamp") && !value(e, "clamp", defaults)) warn.push(c.warnClamp);
   if (has("intercept") && !value(e, "intercept", defaults)) warn.push(c.warnIntercept);
   if (has("n_trials") && Number(value(e, "n_trials", defaults)) < 20) warn.push(c.warnTrials);
-  const tick = (o: "log" | "intercept" | "optimize_vars" | "use_gpu", label: string, why: string) =>
+  const tick = (o: "log" | "clamp" | "intercept" | "optimize_vars" | "use_gpu", label: string, why: string) =>
     has(o) && (
       <div className="mo-option">
         <Tick isSelected={Boolean(value(e, o, defaults))} onChange={(on) => change({ [o]: on })}>
@@ -140,6 +143,7 @@ export function ModelOptions({
     <div className="mo-panel">
       <p className="ls-title">{c.title({ name })}</p>
       {tick("log", c.log, c.logWhy)}
+      {tick("clamp", c.clamp, c.clampWhy)}
       {tick("intercept", c.intercept, c.interceptWhy)}
       {has("interactions") && (
         <div className="mo-option">
