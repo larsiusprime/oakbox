@@ -11,7 +11,6 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
-import shutil
 import time
 from functools import lru_cache
 from pathlib import Path
@@ -19,7 +18,7 @@ from typing import TYPE_CHECKING, Literal, cast
 
 from pydantic import Field
 
-from oakbox import assemble, cells, clean, steps
+from oakbox import assemble, atomic, cells, clean, steps
 from oakbox.datafiles import BaseModel
 from oakbox.errors import NotFound
 
@@ -114,7 +113,7 @@ def run(project_id: str) -> None:
         raise RuntimeError("Write step 2 first (Model groups): this starts from its hand-off.")
     base = out_dir(pdir)
     work = base / "work"
-    shutil.rmtree(work, ignore_errors=True)
+    atomic.remove_tree(work)
     work.mkdir(parents=True)
     settings_path = steps.settings_path(pdir)
     settings_text = settings_path.read_text(encoding="utf-8")

@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import contextlib
 import os
+import shutil
+import stat
 import tempfile
 import threading
 import time
@@ -55,6 +58,27 @@ def replace_with(path: Path, write: Callable[[Path], None]) -> None:
                     time.sleep(0.05)
     finally:
         tmp.unlink(missing_ok=True)
+
+
+def remove_tree(path: Path, *, must: bool = True) -> None:
+    """Remove a folder and everything in it. OneDrive marks the folders in a synced folder read-only (and Windows'
+    Documents is often in OneDrive), which rmtree can't remove: each is made writable and tried again. A folder
+    that still can't go (a file in it open in another program) raises, unless `must` is False: then it's left for
+    the next try."""
+
+    def writable(func: Callable[[str], object], p: str, _: object) -> None:
+        for q in (os.path.dirname(p), p):  # Windows refuses a read-only folder itself; Linux, what's in one
+            with contextlib.suppress(OSError):
+                os.chmod(q, os.stat(q).st_mode | stat.S_IWRITE)
+        func(p)
+
+    try:
+        shutil.rmtree(path, onerror=writable)
+    except FileNotFoundError:
+        pass
+    except OSError as e:
+        if must:
+            raise OSError(f"Couldn't clear {path}: a file in it may be open in another program. {e}") from e
 
 
 def read_bytes(path: Path) -> bytes:

@@ -2,12 +2,14 @@
 settings file that can't be read whole keeps what can be read (above all, where the projects are)."""
 
 import json
+import os
+import stat
 import threading
 import time
 
 from helpers import NEW
 
-from oakbox import appsettings, projects
+from oakbox import appsettings, atomic, projects
 
 
 def test_changes_made_at_once_each_count(client, monkeypatch):
@@ -121,3 +123,16 @@ def test_a_change_to_the_settings_that_fails_saves_nothing(oakbox_home):
     except ValueError:
         pass
     assert appsettings.load().census_api_key == "KEY"
+
+
+def test_a_read_only_folder_is_removed(tmp_path):
+    """OneDrive marks the folders in a synced folder read-only (Documents, where projects go, is often in it).
+    rmtree(ignore_errors=True) left them behind, and the next run's mkdir failed: FileExistsError."""
+    a = tmp_path / "a"
+    (a / "out" / "b").mkdir(parents=True)
+    (a / "out" / "b" / "f.txt").write_text("x", encoding="utf-8")
+    for d in (a / "out" / "b", a / "out", a):
+        os.chmod(d, stat.S_IREAD | stat.S_IEXEC)
+    atomic.remove_tree(a)
+    assert not a.exists()
+    atomic.remove_tree(a)  # gone already: nothing to do
