@@ -2336,6 +2336,8 @@ export type Wording = {
         title: (a: { name: string | number }) => string;
         log: string;
         logWhy: string;
+        clamp: string;
+        clampWhy: string;
         intercept: string;
         interceptWhy: string;
         interactions: string;
@@ -2349,6 +2351,7 @@ export type Wording = {
         gpu: string;
         gpuWhy: string;
         warnLog: string;
+        warnClamp: string;
         warnIntercept: string;
         warnTrials: string;
         summary: {
@@ -2356,6 +2359,7 @@ export type Wording = {
           noLocations: string;
           log: string;
           noLog: string;
+          noClamp: string;
           intercept: string;
           noIntercept: string;
           interactionsNone: string;

@@ -27,6 +27,7 @@ const entryOf = (e: ModelEntry): ModelEntry => ({
   list_id: e.list_id ?? null,
   locations: e.locations ?? null,
   log: e.log ?? null,
+  clamp: e.clamp ?? null,
   intercept: e.intercept ?? null,
   interactions: e.interactions ?? null,
   optimize_vars: e.optimize_vars ?? null,

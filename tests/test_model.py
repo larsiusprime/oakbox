@@ -90,6 +90,9 @@ def test_default_settings(prepared):
     assert s["variable_lists"] == {}
     assert block["lightgbm"] == {"model": "lightgbm", "ind_vars": [], "n_trials": 50}
     assert block["mra"]["log"] and block["multi_mra"]["locations"] == []
+    # The linear models keep to the range of the sales they're fit on: a parcel far bigger than any sale isn't
+    # valued by extending the line (on log price, without limit: a county's $7 x 10^18 house).
+    assert block["mra"]["clamp"] and block["multi_mra"]["clamp"] and "clamp" not in block["lightgbm"]
     assert model.problems(_project(), prepared)[0] == (
         "Single-family › LightGBM: no variable list. Make one on Variables › Variable lists."
     )
@@ -252,6 +255,7 @@ def test_each_models_own_settings(prepared):
         "model": "mra",
         "ind_vars": "$$variable_lists.r",
         "log": True,
+        "clamp": True,
         "intercept": False,
         "interactions": {"default": True},
     }

@@ -13087,6 +13087,18 @@
       "title": "Log",
       "description": "MRA, Multi-MRA: fit on log price."
      },
+     "clamp": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Clamp",
+      "description": "MRA, Multi-MRA: keep each variable to the range of the sales it's fit on."
+     },
      "intercept": {
       "anyOf": [
        {
@@ -13169,6 +13181,7 @@
      "list_id",
      "locations",
      "log",
+     "clamp",
      "intercept",
      "interactions",
      "optimize_vars",
@@ -17506,6 +17519,18 @@
       "title": "Log",
       "description": "MRA, Multi-MRA: fit on log price."
      },
+     "clamp": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Clamp",
+      "description": "MRA, Multi-MRA: keep each variable to the range of the sales it's fit on."
+     },
      "intercept": {
       "anyOf": [
        {
@@ -17637,6 +17662,18 @@
       "title": "Log",
       "description": "MRA, Multi-MRA: fit on log price."
      },
+     "clamp": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Clamp",
+      "description": "MRA, Multi-MRA: keep each variable to the range of the sales it's fit on."
+     },
      "intercept": {
       "anyOf": [
        {
@@ -17712,6 +17749,7 @@
      "list_id",
      "locations",
      "log",
+     "clamp",
      "intercept",
      "interactions",
      "optimize_vars",

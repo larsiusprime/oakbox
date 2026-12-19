@@ -5339,6 +5339,11 @@ export interface components {
              */
             log: boolean | null;
             /**
+             * Clamp
+             * @description MRA, Multi-MRA: keep each variable to the range of the sales it's fit on.
+             */
+            clamp: boolean | null;
+            /**
              * Intercept
              * @description MRA, Multi-MRA: a base value every parcel gets.
              */
@@ -7404,6 +7409,11 @@ export interface components {
              */
             log?: boolean | null;
             /**
+             * Clamp
+             * @description MRA, Multi-MRA: keep each variable to the range of the sales it's fit on.
+             */
+            clamp?: boolean | null;
+            /**
              * Intercept
              * @description MRA, Multi-MRA: a base value every parcel gets.
              */
@@ -7463,6 +7473,11 @@ export interface components {
              * @description MRA, Multi-MRA: fit on log price.
              */
             log: boolean | null;
+            /**
+             * Clamp
+             * @description MRA, Multi-MRA: keep each variable to the range of the sales it's fit on.
+             */
+            clamp: boolean | null;
             /**
              * Intercept
              * @description MRA, Multi-MRA: a base value every parcel gets.
