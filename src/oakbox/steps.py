@@ -102,7 +102,20 @@ APP_PID = "OAKBOX_APP_PID"  # a run's environment: the app that started it, whic
 
 def command(module: str, project_id: str) -> list[str]:
     """How a step's process is started (tests start something else here)."""
-    return [sys.executable, "-X", "utf8", "-m", f"oakbox.{module}", project_id]
+    return [console_python(), "-X", "utf8", "-m", f"oakbox.{module}", project_id]
+
+
+def console_python() -> str:
+    """The Python a step runs on. The installed app runs under pythonw (no console), and on Windows a process
+    started from pythonw.exe can't start loky's workers: they stop at once, so a model run with more than one fold
+    at a time failed every time. A step runs on the python.exe beside it instead, with no window (NO_WINDOW)."""
+    exe = Path(sys.executable)
+    if exe.name.lower() == "pythonw.exe" and (console := exe.with_name("python.exe")).is_file():
+        return str(console)
+    return sys.executable
+
+
+NO_WINDOW: int = getattr(subprocess, "CREATE_NO_WINDOW", 0)  # Windows: a console program starts with no window
 
 
 def start(project_id: str, project_dir: Path, module: str) -> Job:
@@ -127,6 +140,7 @@ def start(project_id: str, project_dir: Path, module: str) -> Job:
                 errors="replace",
                 env={**child_env(), APP_PID: str(os.getpid())},
                 start_new_session=sys.platform != "win32",
+                creationflags=NO_WINDOW,
             )
         job = Job(status="running", started=time.time(), heard=time.time())
         _jobs[key], _procs[key] = job, proc
@@ -168,23 +182,32 @@ def start(project_id: str, project_dir: Path, module: str) -> Job:
 
 
 OUT_OF_MEMORY = "It ran out of memory. Close other programs and run it again, or try fewer variables or models."
-_KILLED = (-9, 137, 0xC0000017, 3221225495)  # SIGKILL (the out-of-memory killer), as a code or a shell's 128 + 9;
+WORKER_STOPPED = (
+    "A process training the models stopped without saying why. If memory was short, close other programs and run it"
+    " again; otherwise try Settings › Performance › Model training: One fold at a time."
+)
+_KILLED = (-9, 137, 0xC0000017, 0xC000012D)  # SIGKILL (the out-of-memory killer), as a code or a shell's 128 + 9;
 # Windows' STATUS_NO_MEMORY and STATUS_COMMITMENT_LIMIT
 _ERROR_LINE = re.compile(r"^[A-Za-z_][\w.]*(Error|Exception)\b")
 
 
 def failure(code: int, lines: list[str]) -> str:
     """What to tell the user when a run stops with `code`, from the end of its log: running out of memory said as
-    that (the process killed, a MemoryError, or a worker of its killed), else the exception the log ends with, not
-    whatever it printed last (a warning's second line, say)."""
+    that (the process killed, a MemoryError, or a worker of its killed by the system), else the exception the log
+    ends with, not whatever it printed last (a warning's second line, say). A worker that stopped is out of memory
+    only when its exit code says it was killed: loky says the same words for a worker that couldn't start at all."""
     tail = lines[-200:]
     if code in _KILLED or any(
         x.startswith(("MemoryError", "numpy.core._exceptions._ArrayMemoryError", "numpy._core._exceptions"))
-        or "TerminatedWorkerError" in x
         or "Unable to allocate" in x
         for x in tail
     ):
         return OUT_OF_MEMORY
+    if any("TerminatedWorkerError" in x for x in tail):
+        killed = any(
+            "exit codes of the workers" in x and ("SIGKILL" in x or any(str(c) in x for c in _KILLED[2:])) for x in tail
+        )
+        return OUT_OF_MEMORY if killed else WORKER_STOPPED
     for x in reversed(tail):
         if _ERROR_LINE.match(x):
             return x

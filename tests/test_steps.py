@@ -143,9 +143,9 @@ def test_a_failed_run_says_what_stopped_it():
     ]
     assert steps.failure(1, traceback) == "ValueError: no sales"
     assert steps.failure(-9, ["  warnings.warn("]) == steps.OUT_OF_MEMORY  # killed: the out-of-memory killer
-    assert steps.failure(
-        1, ["joblib...TerminatedWorkerError: A worker process managed by the executor was killed"]
-    ) == (steps.OUT_OF_MEMORY)
+    stopped = "joblib...TerminatedWorkerError: A worker process managed by the executor was unexpectedly terminated."
+    assert steps.failure(1, [stopped]) == steps.WORKER_STOPPED  # loky's words for a worker that couldn't start, too
+    assert steps.failure(1, [stopped, "The exit codes of the workers are {SIGKILL(-9)}"]) == steps.OUT_OF_MEMORY
     assert (
         steps.failure(1, ["numpy._core._exceptions._ArrayMemoryError: Unable to allocate 3 GiB"]) == steps.OUT_OF_MEMORY
     )
@@ -172,3 +172,16 @@ def test_the_pages_table_of_steps_follows_the_steps():
     for path, s in STEPS.items():
         if s.after is not None:
             assert path in nxt[path_of[s.after.module]], f"NEXT[{path_of[s.after.module]!r}] lacks {path!r}"
+
+
+def test_a_step_runs_on_the_console_python_beside_pythonw(monkeypatch, tmp_path):
+    """The installed app runs under pythonw.exe; a step started from it can't start loky's workers on Windows, so
+    it runs on python.exe beside it (with no window)."""
+    for name in ("pythonw.exe", "python.exe"):
+        (tmp_path / name).write_bytes(b"")
+    monkeypatch.setattr(steps.sys, "executable", str(tmp_path / "pythonw.exe"))
+    assert steps.command("model", "p1")[0] == str(tmp_path / "python.exe")
+    (tmp_path / "python.exe").unlink()  # none beside it: pythonw it is
+    assert steps.command("model", "p1")[0] == str(tmp_path / "pythonw.exe")
+    monkeypatch.setattr(steps.sys, "executable", "/usr/bin/python3")
+    assert steps.command("model", "p1")[0] == "/usr/bin/python3"
